@@ -102,6 +102,21 @@
         max-height: 100vh !important;
         object-fit: contain !important;
       }
+      #printStage.multi {
+        position: static !important;
+        display: block !important;
+      }
+      #printStage.multi img {
+        display: block !important;
+        max-height: 98vh !important;
+        margin: 0 auto !important;
+        break-after: page;
+        page-break-after: always;
+      }
+      #printStage.multi img:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
     }
     .toast-enter {
       animation: toastSlideUp 0.25s ease-out forwards;
@@ -150,7 +165,7 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <div class="hidden sm:flex items-center gap-2 bg-amber-950/40 border border-amber-400/30 rounded-xl px-3 py-1.5 text-xs">
-          <span class="text-amber-200">ยอดบันทึกในรอบนี้:</span>
+          <span class="text-amber-200">ยอดงานนี้:</span>
           <span id="headerTotalAmount" class="font-bold text-amber-300">0 บาท</span>
           <span id="headerTotalCount" class="text-amber-200/80">(0 ราย)</span>
         </div>
@@ -180,8 +195,46 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
 
     <div id="cardsWorkspace" class="space-y-5">
+    <!-- Multi-Event Manager: choose / create / close events -->
+    <div id="eventManagerBar" class="bg-white rounded-2xl shadow-sm border border-amber-200/70 p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-end gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1 basis-64">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-4.5 h-4.5"></i></span>
+          <div class="min-w-0 flex-1">
+            <label for="selectActiveEvent" class="block text-[11px] font-semibold text-stone-500">งานที่กำลังบันทึกรายชื่อ</label>
+            <select id="selectActiveEvent" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm font-bold text-amber-950 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"></select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnNewEvent" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>สร้างงานใหม่</span>
+          </button>
+          <button id="btnEditEvent" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>แก้ไขงาน</span>
+          </button>
+          <button id="btnToggleEventStatus" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i><span id="btnToggleEventStatusLabel">ปิดรับรายชื่อ</span>
+          </button>
+          <button id="btnOpenEventsOverview" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i><span>ภาพรวมทุกงาน</span>
+          </button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+        <span id="eventStatusBadge" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">เปิดรับรายชื่อ</span>
+        <span id="eventStatText" class="text-stone-600 font-medium">0 ราย • 0 บาท</span>
+        <div id="eventGoalWrap" class="hidden flex items-center gap-2 flex-1 min-w-[180px]">
+          <div class="flex-1 h-2.5 bg-stone-100 rounded-full overflow-hidden border border-stone-200">
+            <div id="eventGoalBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all" style="width:0%"></div>
+          </div>
+          <span id="eventGoalText" class="text-stone-700 font-semibold whitespace-nowrap">0%</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Event Type Preset Bar (5 Annual School Events) -->
     <div class="bg-white rounded-2xl shadow-sm border border-amber-200/70 p-2">
+      <p class="px-1.5 pb-1.5 text-[11px] text-stone-500">แม่แบบงาน — กดเพื่อสลับไปงานล่าสุดของประเภทนั้น (ถ้ายังไม่มีจะสร้างงานใหม่ให้อัตโนมัติ)</p>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
         <button id="btnEventPhapa" type="button" data-event="phapa" class="event-tab active-phapa flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl border border-transparent text-xs font-bold transition cursor-pointer">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
@@ -716,9 +769,9 @@
             <div>
               <h3 class="text-sm font-bold text-amber-950 flex items-center gap-2">
                 <i data-lucide="scroll-text" class="w-4 h-4 text-amber-700"></i>
-                ทะเบียนผู้ร่วมทำบุญที่สร้างภาพแล้ว
+                ทะเบียนผู้ร่วมทำบุญ
               </h3>
-              <p class="text-xs text-stone-500 mt-0.5">คลิกรายชื่อเพื่อดึงกลับมาแก้ไข หรือกดสลับไปแท็บ "ภาพสรุปยอดรวมประจำวัน"</p>
+              <p class="text-xs text-stone-500 mt-0.5">งาน: <span id="registryEventName" class="font-semibold text-amber-900">-</span> • คลิกรายชื่อเพื่อดึงกลับมาแก้ไข</p>
             </div>
             <div class="flex items-center gap-2">
               <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-medium transition cursor-pointer">
@@ -727,7 +780,7 @@
               </button>
               <button id="btnClearHistory" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium transition cursor-pointer">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                <span>ล้างรายการ</span>
+                <span>ล้างรายการงานนี้</span>
               </button>
             </div>
           </div>
@@ -739,9 +792,15 @@
               <span id="summaryCount" class="text-lg font-bold text-amber-950">0 ราย</span>
             </div>
             <div class="text-right">
-              <span class="block text-[11px] text-amber-900/75">ยอดรวมทั้งหมด</span>
+              <span class="block text-[11px] text-amber-900/75">ยอดรวมงานนี้</span>
               <span id="summaryTotal" class="text-lg font-bold text-emerald-700">0 บาท</span>
             </div>
+          </div>
+
+          <!-- Registry Search -->
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="inputRegistrySearch" type="search" placeholder="ค้นหาชื่อในงานนี้..." class="w-full rounded-xl border border-stone-300 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
 
           <!-- Registry List -->
@@ -1146,6 +1205,13 @@
                 <button id="btnCertNext" type="button" class="px-2 py-1 rounded-md bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold cursor-pointer">ถัดไป ▶</button>
               </div>
             </div>
+            <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-2.5 space-y-2">
+              <p class="text-[11px] text-amber-950 font-semibold">ออกเอกสารให้ทุกคนในงานปัจจุบัน (<span id="certEventDonorCount">0</span> ราย)</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btnCertAllDownload" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold cursor-pointer"><i data-lucide="download" class="w-3.5 h-3.5"></i>ดาวน์โหลดทุกใบ (PNG)</button>
+                <button id="btnCertAllPrint" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold cursor-pointer"><i data-lucide="printer" class="w-3.5 h-3.5"></i>พิมพ์ทุกใบ / บันทึก PDF</button>
+              </div>
+            </div>
           </div>
 
           <!-- Certificate Border Style -->
@@ -1225,7 +1291,7 @@
           <label for="inputSheetsApiUrl" class="block text-xs font-semibold text-stone-700">วางลิงก์ Web App URL จาก Google Apps Script</label>
           <input id="inputSheetsApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
           <p class="text-[11px] text-stone-500 leading-relaxed">
-            เมื่อเชื่อมต่อแล้ว ทุกครั้งที่บันทึกหรือลบรายชื่อ ข้อมูลจะซิงค์ไปยัง <a href="https://docs.google.com/spreadsheets/d/1w4LL6a_vTYeREd6XSnQeJ-S7rUGh1iXLBWyTMbUNzAM/edit" target="_blank" rel="noopener" class="text-emerald-700 underline font-semibold">Google Sheet โรงเรียนบ้านคลองอุดม</a> อัตโนมัติ และเปิดเครื่องไหนข้อมูลก็ยังอยู่ครบ
+            เมื่อเชื่อมต่อแล้ว ทุกครั้งที่บันทึกหรือลบรายชื่อ ข้อมูลจะซิงค์ไปยัง <a href="https://docs.google.com/spreadsheets/d/1w4LL6a_vTYeREd6XSnQeJ-S7rUGh1iXLBWyTMbUNzAM/edit" target="_blank" rel="noopener" class="text-emerald-700 underline font-semibold">Google Sheet โรงเรียนบ้านคลองอุดม</a> อัตโนมัติ และเปิดเครื่องไหนข้อมูลก็ยังอยู่ครบ<br /><span class="text-amber-800 font-semibold">ระบบหลายงานต้องใช้โค้ด Apps Script ชุดใหม่ —</span> <a href="https://github.com/ittherat74-creator/klongudom-pr-studio/tree/main/apps-script" target="_blank" rel="noopener" class="text-emerald-700 underline font-semibold">ดูคู่มือติดตั้ง (3 นาที)</a>
           </p>
         </div>
         <div class="grid grid-cols-1 gap-2">
@@ -1286,11 +1352,89 @@
   <!-- Clear History Confirmation Modal -->
   <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <h3 class="text-base font-bold text-stone-900">ล้างทะเบียนผู้ร่วมทำบุญทั้งหมด?</h3>
-      <p class="text-sm text-stone-600">รายการที่บันทึกไว้ในเบราว์เซอร์นี้จะถูกลบออกทั้งหมด แนะนำให้ส่งออก CSV เก็บไว้ก่อนหากต้องการใช้สรุปยอด</p>
+      <h3 class="text-base font-bold text-stone-900">ล้างรายชื่อทั้งหมดของงานนี้?</h3>
+      <p class="text-sm text-stone-600">เฉพาะรายชื่อของงาน "<span id="confirmClearEventName" class="font-semibold">-</span>" จะถูกลบ (ทั้งในเครื่องและใน Google Sheets) งานอื่นไม่ได้รับผลกระทบ แนะนำให้ส่งออก CSV เก็บไว้ก่อน</p>
       <div class="flex justify-end gap-2">
         <button id="btnCancelClear" type="button" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium cursor-pointer">ยกเลิก</button>
         <button id="btnConfirmClear" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold cursor-pointer">ยืนยันล้างรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Editor Modal (create / edit an event) -->
+  <div id="eventEditorModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="eventEditorTitle" class="text-base font-bold text-amber-950 flex items-center gap-2"><i data-lucide="calendar-plus" class="w-5 h-5 text-amber-700"></i><span>สร้างงานใหม่</span></h3>
+        <button id="btnCloseEventEditor" type="button" class="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="inputEvType" class="block text-xs font-semibold text-stone-700 mb-1">แม่แบบงาน (ธีม คำขึ้นต้น และแฮชแท็ก)</label>
+          <select id="inputEvType" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+        </div>
+        <div>
+          <label for="inputEvTitle" class="block text-xs font-semibold text-stone-700 mb-1">ชื่องาน <span class="text-red-500">*</span></label>
+          <input id="inputEvTitle" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label for="inputEvDate" class="block text-xs font-semibold text-stone-700 mb-1">วันที่ / สถานที่จัดงาน</label>
+          <input id="inputEvDate" type="text" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div>
+          <label for="inputEvObjective" class="block text-xs font-semibold text-stone-700 mb-1">วัตถุประสงค์</label>
+          <textarea id="inputEvObjective" rows="2" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+        <div>
+          <label for="inputEvGoal" class="block text-xs font-semibold text-stone-700 mb-1">เป้าหมายยอดเงิน (บาท) — เว้นว่างได้</label>
+          <input id="inputEvGoal" type="text" inputmode="numeric" placeholder="เช่น 100,000" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="btnDeleteEvent" type="button" class="hidden inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>ลบงานนี้</button>
+        <div class="flex gap-2 ml-auto">
+          <button id="btnCancelEventEditor" type="button" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium cursor-pointer">ยกเลิก</button>
+          <button id="btnSaveEventEditor" type="button" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-semibold cursor-pointer">บันทึกงาน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Events Overview Modal (all events + cross-event donor search) -->
+  <div id="eventsOverviewModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-5 shadow-xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-amber-950 flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-5 h-5 text-emerald-700"></i>ภาพรวมทุกงาน</h3>
+        <button id="btnCloseEventsOverview" type="button" class="p-1.5 rounded-lg text-stone-400 hover:bg-stone-100 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3"><span class="block text-[11px] text-amber-900/75">จำนวนงาน</span><span id="ovEventCount" class="text-lg font-bold text-amber-950">0</span></div>
+        <div class="rounded-xl bg-sky-50 border border-sky-200 p-3"><span class="block text-[11px] text-sky-900/75">ผู้ร่วมสนับสนุนทุกงาน</span><span id="ovDonorCount" class="text-lg font-bold text-sky-950">0 ราย</span></div>
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3"><span class="block text-[11px] text-emerald-900/75">ยอดเงินรวมทุกงาน</span><span id="ovTotal" class="text-lg font-bold text-emerald-800">0 บาท</span></div>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-stone-200">
+        <table class="w-full text-xs">
+          <thead class="bg-stone-50 text-stone-600">
+            <tr>
+              <th class="text-left font-semibold px-3 py-2">งาน</th>
+              <th class="text-right font-semibold px-3 py-2">ราย</th>
+              <th class="text-right font-semibold px-3 py-2">ยอดเงิน (บาท)</th>
+              <th class="text-left font-semibold px-3 py-2 min-w-[140px]">เป้าหมาย</th>
+              <th class="text-center font-semibold px-3 py-2">สถานะ</th>
+              <th class="px-3 py-2"></th>
+            </tr>
+          </thead>
+          <tbody id="ovEventRows" class="divide-y divide-stone-100"></tbody>
+        </table>
+      </div>
+      <div class="space-y-2">
+        <label for="inputOverviewSearch" class="block text-xs font-semibold text-stone-700">ค้นหาผู้สนับสนุนข้ามทุกงาน (ดูว่าใครเคยร่วมงานไหนบ้าง)</label>
+        <input id="inputOverviewSearch" type="search" placeholder="พิมพ์ชื่อบุคคล / บริษัท / ร้านค้า" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div id="ovSearchResults" class="divide-y divide-stone-100 max-h-56 overflow-y-auto"></div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button id="btnExportAllCsv" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold cursor-pointer"><i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>ส่งออก CSV ทุกงาน (เปิดด้วย Excel)</button>
+        <button id="btnOverviewNewEvent" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-semibold cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i>สร้างงานใหม่</button>
       </div>
     </div>
   </div>
@@ -1409,6 +1553,8 @@
     const STORAGE_KEY_LOGO = 'bku_phapa_logo_v1';
     const STORAGE_KEY_QR = 'bku_phapa_qr_v1';
     const STORAGE_KEY_SHEETS_URL = 'bku_phapa_sheets_url_v1';
+    const STORAGE_KEY_EVENTS = 'bku_events_v1';
+    const STORAGE_KEY_ACTIVE_EVENT = 'bku_active_event_v1';
 
     const NEWS_THEMES = {
       gold:    { primary: '#7c2d12', secondary: '#b45309', accent: '#f59e0b', soft: '#fffbeb', border: '#e6c88a', text: '#292524', muted: '#57534e' },
@@ -1502,7 +1648,11 @@
       partnerLogoImg: null,
       customBgImg: null,
       loadedThemeImgs: {},
-      donors: [],
+      donors: [],        // donors of the active event (derived view)
+      allDonors: [],     // master list of every event
+      events: [],
+      activeEventId: null,
+      registryQuery: '',
       batchQueue: [],
       batchIndex: 0
     };
@@ -2587,7 +2737,9 @@
       const rongthanCount = state.donors.filter((d) => d.mode === 'rongthan').length;
 
       const kpiW = Math.min(contentW, 720);
-      const kpiH = 124;
+      const activeEv = getActiveEvent();
+      const goal = activeEv ? (Number(activeEv.goal) || 0) : 0;
+      const kpiH = goal > 0 ? 170 : 124;
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.14)';
       ctx.shadowBlur = 16;
@@ -2619,7 +2771,30 @@
       ctx.font = `500 17px "Prompt", sans-serif`;
       ctx.fillText(statParts.join(' • '), cx, y + 106);
 
-      y += kpiH + 22;
+      if (goal > 0) {
+        const pct = Math.min(1, totalMoney / goal);
+        const barW = kpiW - 80;
+        const barX = cx - barW / 2;
+        const barY = y + 120;
+        ctx.save();
+        drawRoundRect(ctx, barX, barY, barW, 14, 7);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = pal.amountBorder;
+        ctx.stroke();
+        if (pct > 0) {
+          drawRoundRect(ctx, barX, barY, Math.max(14, barW * pct), 14, 7);
+          ctx.fillStyle = pal.amountText;
+          ctx.fill();
+        }
+        ctx.restore();
+        ctx.fillStyle = pal.badgeText;
+        ctx.font = `600 15px "Prompt", sans-serif`;
+        ctx.fillText(`เป้าหมาย ${formatNumber(goal)} บาท • สำเร็จแล้ว ${Math.round((totalMoney / goal) * 100)}%`, cx, barY + 34);
+      }
+
+      y += kpiH + (goal > 0 ? 14 : 0) + 22;
 
       // Recent Donors Table
       const donationStripReserve = state.showDonationBar ? (state.qrImg ? 104 : 78) : 0;
@@ -2784,6 +2959,7 @@
     }
 
     function updateAll() {
+      if (!state.assetsReady) return; // theme images not decoded yet (init calls updateAll once they are)
       updateThaiPreview();
       renderCanvas();
       updateCaption();
@@ -2814,7 +2990,7 @@
       });
     }
 
-    function setEventType(type) {
+    function setEventType(type, silent = false) {
       const preset = EVENT_PRESETS[type] || EVENT_PRESETS['phapa'];
       state.eventType = EVENT_PRESETS[type] ? type : 'phapa';
 
@@ -2842,7 +3018,7 @@
       selectThemeCard(preset.defaultTheme);
       renderStatusChips();
       updateAll();
-      showToast(`เปลี่ยนเป็นรูปแบบ "${preset.label}" แล้ว`);
+      if (!silent) showToast(`เปลี่ยนเป็นรูปแบบ "${preset.label}" แล้ว`);
     }
 
     function setCanvasView(view) {
@@ -2929,13 +3105,18 @@
         if (!data || !data.ok || !Array.isArray(data.donors)) {
           throw new Error((data && data.error) || 'รูปแบบข้อมูลจาก Sheets ไม่ถูกต้อง');
         }
-        state.donors = data.donors;
+        const serverHasEvents = Array.isArray(data.events);
+        state.allDonors = data.donors.map(normalizeDonor);
+        if (serverHasEvents) state.events = mergeEvents(data.events.map(normalizeEvent), state.events);
+        const migrated = migrateDonorsToEvents();
         saveDonorsToStorage();
-        renderDonorList();
-        if (typeof populateCertDonorSelect === 'function') populateCertDonorSelect();
-        if (state.canvasView === 'summary') updateAll();
-        updateSheetsStatusUi('connected', `เชื่อมต่อแล้ว • ดึงข้อมูลจาก Google Sheets สำเร็จ (${state.donors.length} รายการ)`);
-        if (showFeedback) showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${state.donors.length} รายการ)`);
+        activateEvent(state.activeEventId, true);
+        updateSheetsStatusUi('connected', `เชื่อมต่อแล้ว • ดึงข้อมูลจาก Google Sheets สำเร็จ (${state.allDonors.length} รายการ • ${state.events.length} งาน)`);
+        if (showFeedback) showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${state.allDonors.length} รายการ จาก ${state.events.length} งาน)`);
+        if (serverHasEvents && (migrated || data.events.length < state.events.length)) {
+          // Push event ids for legacy rows and any events created on this device only
+          syncToSheet({ action: 'replaceAll', donors: state.allDonors, events: state.events });
+        }
         return true;
       } catch (err) {
         updateSheetsStatusUi('error', `เชื่อมต่อไม่สำเร็จ: ${err.message || 'ตรวจสอบสิทธิ์ Deploy เป็น Anyone'}`);
@@ -2969,10 +3150,427 @@
       }
     }
 
+    // --- Multi-Event Registry (many events, each with its own donor list) ---
+    function isMoneyDonor(d) { return d.mode === 'money' || !d.mode; }
+
+    function genEventId() {
+      return 'ev_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function hashLabel(str) {
+      let h = 0;
+      for (const ch of String(str)) h = ((h << 5) - h + ch.codePointAt(0)) | 0;
+      return Math.abs(h).toString(36);
+    }
+
+    function normalizeDonor(d) {
+      const out = Object.assign({}, d);
+      out.id = d.id === undefined || d.id === null || d.id === '' ? Date.now() + Math.floor(Math.random() * 1000) : d.id;
+      out.eventId = d.eventId ? String(d.eventId) : '';
+      out.amount = Number(String(d.amount === undefined ? 0 : d.amount).replace(/[^0-9.\-]/g, '')) || 0;
+      ['eventLabel', 'mode', 'status', 'name', 'giftItem', 'giftQty', 'foodItem', 'foodQty', 'note', 'createdAt'].forEach((k) => {
+        out[k] = d[k] === undefined || d[k] === null ? '' : String(d[k]);
+      });
+      if (!out.mode) out.mode = 'money';
+      return out;
+    }
+
+    function normalizeEvent(e) {
+      const type = EVENT_PRESETS[e.type] ? e.type : 'general-thanks';
+      const preset = EVENT_PRESETS[type];
+      return {
+        id: String(e.id),
+        type,
+        title: String(e.title || preset.eventTitle),
+        date: e.date === undefined || e.date === null ? preset.eventDate : String(e.date),
+        objective: e.objective === undefined || e.objective === null ? preset.objective : String(e.objective),
+        goal: Number(String(e.goal || 0).replace(/[^0-9.]/g, '')) || 0,
+        status: e.status === 'closed' ? 'closed' : 'open',
+        createdAt: String(e.createdAt || new Date().toISOString()),
+        autoCreated: !!e.autoCreated
+      };
+    }
+
+    // Server events win; keep events that exist only on this device (not yet synced)
+    function mergeEvents(serverEvents, localEvents) {
+      const ids = new Set(serverEvents.map((e) => e.id));
+      const localOnly = localEvents.filter((e) => !ids.has(e.id));
+      return sortEvents(serverEvents.concat(localOnly));
+    }
+
+    function sortEvents(list) {
+      return list.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    }
+
+    function getActiveEvent() {
+      return state.events.find((e) => e.id === state.activeEventId) || null;
+    }
+
+    function eventStats(eventId) {
+      const list = state.allDonors.filter((d) => d.eventId === eventId);
+      return {
+        count: list.length,
+        total: list.reduce((acc, d) => acc + (isMoneyDonor(d) ? (Number(d.amount) || 0) : 0), 0),
+        gift: list.filter((d) => d.mode === 'gift').length,
+        rongthan: list.filter((d) => d.mode === 'rongthan').length
+      };
+    }
+
+    function createEvent(data) {
+      const type = EVENT_PRESETS[data.type] ? data.type : 'phapa';
+      const preset = EVENT_PRESETS[type];
+      const ev = {
+        id: data.id || genEventId(),
+        type,
+        title: String(data.title || preset.eventTitle).trim(),
+        date: String(data.date === undefined ? preset.eventDate : data.date).trim(),
+        objective: data.objective === undefined ? preset.objective : String(data.objective),
+        goal: Number(data.goal) || 0,
+        status: data.status === 'closed' ? 'closed' : 'open',
+        createdAt: data.createdAt || new Date().toISOString()
+      };
+      state.events.unshift(ev);
+      state.events = sortEvents(state.events);
+      return ev;
+    }
+
+    function findPresetKeyByLabel(label) {
+      const l = String(label || '').trim();
+      return Object.keys(EVENT_PRESETS).find((k) => EVENT_PRESETS[k].label === l || EVENT_PRESETS[k].eventTitle === l) || null;
+    }
+
+    // Give every donor an event. Old rows (saved before multi-event) are grouped by
+    // their "งาน" label into a legacy event with a stable id, so every device agrees.
+    function migrateDonorsToEvents() {
+      let changed = false;
+      state.allDonors.forEach((d) => {
+        if (d.eventId && state.events.some((e) => e.id === d.eventId)) return;
+        const label = (d.eventLabel || 'งานผ้าป่า').trim();
+        const key = findPresetKeyByLabel(label);
+        const id = d.eventId || ('legacy-' + (key || hashLabel(label)));
+        if (!state.events.some((e) => e.id === id)) {
+          const preset = EVENT_PRESETS[key || 'general-thanks'];
+          createEvent({ id, type: key || 'general-thanks', title: key ? preset.eventTitle : label, createdAt: '2026-01-01T00:00:00.000Z' });
+        }
+        if (d.eventId !== id) { d.eventId = id; changed = true; }
+        const ev = state.events.find((e) => e.id === id);
+        if (ev && d.eventLabel !== ev.title) { d.eventLabel = ev.title; changed = true; }
+      });
+      // Drop the empty placeholder made on a fresh device once real events exist
+      if (state.events.some((e) => !e.autoCreated)) {
+        state.events = state.events.filter((e) => !e.autoCreated || state.allDonors.some((d) => d.eventId === e.id));
+      }
+      if (!state.events.length) {
+        const placeholder = createEvent({ type: state.eventType || 'phapa' });
+        placeholder.autoCreated = true;
+        changed = true;
+      }
+      if (!getActiveEvent()) {
+        const firstOpen = state.events.find((e) => e.status !== 'closed') || state.events[0];
+        state.activeEventId = firstOpen.id;
+      }
+      return changed;
+    }
+
+    function refreshDonorView() {
+      state.donors = state.allDonors.filter((d) => d.eventId === state.activeEventId);
+    }
+
+    function activateEvent(id, silent = false) {
+      const ev = state.events.find((e) => e.id === id) || getActiveEvent() || state.events[0];
+      if (!ev) return;
+      state.activeEventId = ev.id;
+      setEventType(ev.type, true);
+      state.eventTitle = ev.title;
+      state.eventDate = ev.date;
+      if (ev.objective) state.objective = ev.objective;
+      inputEventTitle.value = state.eventTitle;
+      inputEventDate.value = state.eventDate;
+      inputObjective.value = state.objective;
+      state.registryQuery = '';
+      const searchEl = document.getElementById('inputRegistrySearch');
+      if (searchEl) searchEl.value = '';
+      refreshDonorView();
+      saveDonorsToStorage();
+      renderDonorList();
+      if (typeof populateCertDonorSelect === 'function') populateCertDonorSelect();
+      updateAll();
+      if (!silent) showToast(`สลับไปที่งาน "${ev.title}" แล้ว`);
+    }
+
+    function openEventByType(type) {
+      const match = state.events.find((e) => e.type === type && e.status !== 'closed');
+      if (match) {
+        activateEvent(match.id);
+        return;
+      }
+      const ev = createEvent({ type });
+      saveDonorsToStorage();
+      activateEvent(ev.id, true);
+      syncToSheet({ action: 'saveEvent', event: ev });
+      showToast(`สร้างงานใหม่ "${ev.title}" แล้ว (แก้ชื่อ/วันที่ได้ที่ปุ่ม "แก้ไขงาน")`);
+    }
+
+    let eventSyncTimer = null;
+    function scheduleEventSync(ev) {
+      clearTimeout(eventSyncTimer);
+      eventSyncTimer = setTimeout(() => syncToSheet({ action: 'saveEvent', event: ev }), 1500);
+    }
+
+    function updateActiveEventField(field, value) {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      ev[field] = value;
+      delete ev.autoCreated;
+      if (field === 'title') state.allDonors.forEach((d) => { if (d.eventId === ev.id) d.eventLabel = value; });
+      saveDonorsToStorage();
+      renderEventBar();
+      scheduleEventSync(ev);
+    }
+
+    function renderEventBar() {
+      const select = document.getElementById('selectActiveEvent');
+      if (!select) return;
+      const ev = getActiveEvent();
+      const optionHtml = (e) => {
+        const s = eventStats(e.id);
+        return `<option value="${escapeHtml(e.id)}">${escapeHtml(e.title)} — ${s.count} ราย • ${formatNumber(s.total)} บาท</option>`;
+      };
+      const open = state.events.filter((e) => e.status !== 'closed');
+      const closed = state.events.filter((e) => e.status === 'closed');
+      select.innerHTML =
+        (open.length ? `<optgroup label="กำลังเปิดรับรายชื่อ">${open.map(optionHtml).join('')}</optgroup>` : '') +
+        (closed.length ? `<optgroup label="ปิดงานแล้ว (ดูย้อนหลัง)">${closed.map(optionHtml).join('')}</optgroup>` : '');
+      if (ev) select.value = ev.id;
+
+      const isClosed = ev && ev.status === 'closed';
+      const s = ev ? eventStats(ev.id) : { count: 0, total: 0, gift: 0, rongthan: 0 };
+      const extras = [];
+      if (s.gift) extras.push(`สิ่งของ ${s.gift}`);
+      if (s.rongthan) extras.push(`โรงทาน ${s.rongthan}`);
+      document.getElementById('eventStatText').textContent =
+        `${s.count} ราย • ${formatNumber(s.total)} บาท${extras.length ? ' • ' + extras.join(' • ') : ''}${ev && ev.date ? ' • ' + ev.date : ''}`;
+      const badge = document.getElementById('eventStatusBadge');
+      badge.textContent = isClosed ? 'ปิดรับรายชื่อแล้ว' : 'เปิดรับรายชื่อ';
+      badge.className = isClosed
+        ? 'px-2 py-0.5 rounded-md bg-stone-200 text-stone-700 font-bold'
+        : 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold';
+      document.getElementById('btnToggleEventStatusLabel').textContent = isClosed ? 'เปิดรับรายชื่อ' : 'ปิดรับรายชื่อ';
+
+      const goal = ev ? Number(ev.goal) || 0 : 0;
+      const goalWrap = document.getElementById('eventGoalWrap');
+      goalWrap.classList.toggle('hidden', goal <= 0);
+      if (goal > 0) {
+        const pct = Math.round((s.total / goal) * 100);
+        document.getElementById('eventGoalBar').style.width = `${Math.min(100, pct)}%`;
+        document.getElementById('eventGoalText').textContent = `${pct}% ของเป้า ${formatNumber(goal)} บาท`;
+      }
+      const regName = document.getElementById('registryEventName');
+      if (regName) regName.textContent = ev ? ev.title : '-';
+    }
+
+    // ---- Event editor modal ----
+    let eventEditorMode = 'new';
+    function openEventEditor(mode) {
+      eventEditorMode = mode;
+      const modal = document.getElementById('eventEditorModal');
+      const typeSel = document.getElementById('inputEvType');
+      typeSel.innerHTML = Object.keys(EVENT_PRESETS).map((k) => `<option value="${k}">${escapeHtml(EVENT_PRESETS[k].label)}</option>`).join('');
+      const ev = getActiveEvent();
+      const base = mode === 'edit' && ev ? ev : createDraftFromPreset(state.eventType || 'phapa');
+      typeSel.value = base.type;
+      document.getElementById('inputEvTitle').value = base.title;
+      document.getElementById('inputEvDate').value = base.date;
+      document.getElementById('inputEvObjective').value = base.objective || '';
+      document.getElementById('inputEvGoal').value = base.goal ? formatNumber(base.goal) : '';
+      document.querySelector('#eventEditorTitle span').textContent = mode === 'edit' ? 'แก้ไขข้อมูลงาน' : 'สร้างงานใหม่';
+      document.getElementById('btnDeleteEvent').classList.toggle('hidden', mode !== 'edit');
+      modal.classList.remove('hidden');
+      document.getElementById('inputEvTitle').focus();
+    }
+
+    function createDraftFromPreset(type) {
+      const preset = EVENT_PRESETS[type] || EVENT_PRESETS['phapa'];
+      return { type: EVENT_PRESETS[type] ? type : 'phapa', title: preset.eventTitle, date: preset.eventDate, objective: preset.objective, goal: 0 };
+    }
+
+    function saveEventEditor() {
+      const title = document.getElementById('inputEvTitle').value.trim();
+      if (!title) {
+        showToast('กรุณากรอกชื่องาน');
+        document.getElementById('inputEvTitle').focus();
+        return;
+      }
+      const data = {
+        type: document.getElementById('inputEvType').value,
+        title,
+        date: document.getElementById('inputEvDate').value.trim(),
+        objective: document.getElementById('inputEvObjective').value.trim(),
+        goal: parseAmount(document.getElementById('inputEvGoal').value)
+      };
+      let ev;
+      if (eventEditorMode === 'edit' && getActiveEvent()) {
+        ev = getActiveEvent();
+        Object.assign(ev, data);
+        delete ev.autoCreated;
+        state.allDonors.forEach((d) => { if (d.eventId === ev.id) d.eventLabel = ev.title; });
+      } else {
+        ev = createEvent(data);
+      }
+      document.getElementById('eventEditorModal').classList.add('hidden');
+      saveDonorsToStorage();
+      activateEvent(ev.id, true);
+      syncToSheet({ action: 'saveEvent', event: ev });
+      showToast(eventEditorMode === 'edit' ? `บันทึกการแก้ไขงาน "${ev.title}" แล้ว` : `สร้างงาน "${ev.title}" แล้ว เริ่มบันทึกรายชื่อได้เลย`);
+    }
+
+    function deleteActiveEvent() {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      const s = eventStats(ev.id);
+      const msg = s.count
+        ? `ลบงาน "${ev.title}" พร้อมรายชื่อ ${s.count} รายการ (ยอด ${formatNumber(s.total)} บาท)?\nข้อมูลใน Google Sheets ของงานนี้จะถูกลบด้วย และกู้คืนไม่ได้`
+        : `ลบงาน "${ev.title}"?`;
+      if (!window.confirm(msg)) return;
+      state.events = state.events.filter((e) => e.id !== ev.id);
+      state.allDonors = state.allDonors.filter((d) => d.eventId !== ev.id);
+      if (!state.events.length) createEvent({ type: 'phapa' });
+      state.activeEventId = (state.events.find((e) => e.status !== 'closed') || state.events[0]).id;
+      document.getElementById('eventEditorModal').classList.add('hidden');
+      saveDonorsToStorage();
+      activateEvent(state.activeEventId, true);
+      syncToSheet({ action: 'deleteEvent', eventId: ev.id });
+      showToast(`ลบงาน "${ev.title}" แล้ว`);
+    }
+
+    function toggleActiveEventStatus() {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      ev.status = ev.status === 'closed' ? 'open' : 'closed';
+      delete ev.autoCreated;
+      saveDonorsToStorage();
+      renderEventBar();
+      syncToSheet({ action: 'saveEvent', event: ev });
+      showToast(ev.status === 'closed' ? `ปิดรับรายชื่องาน "${ev.title}" แล้ว (ยังดูและพิมพ์เอกสารย้อนหลังได้)` : `เปิดรับรายชื่องาน "${ev.title}" อีกครั้งแล้ว`);
+    }
+
+    // ---- Overview modal ----
+    function renderEventsOverview() {
+      const all = state.allDonors;
+      const total = all.reduce((acc, d) => acc + (isMoneyDonor(d) ? (Number(d.amount) || 0) : 0), 0);
+      document.getElementById('ovEventCount').textContent = `${state.events.length} งาน`;
+      document.getElementById('ovDonorCount').textContent = `${all.length} ราย`;
+      document.getElementById('ovTotal').textContent = `${formatNumber(total)} บาท`;
+      const rows = document.getElementById('ovEventRows');
+      rows.innerHTML = state.events.map((e) => {
+        const s = eventStats(e.id);
+        const goal = Number(e.goal) || 0;
+        const pct = goal ? Math.round((s.total / goal) * 100) : 0;
+        const goalCell = goal
+          ? `<div class="flex items-center gap-1.5"><div class="flex-1 h-2 bg-stone-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${Math.min(100, pct)}%"></div></div><span class="font-semibold">${pct}%</span></div>`
+          : '<span class="text-stone-400">-</span>';
+        const isActive = e.id === state.activeEventId;
+        return `<tr class="${isActive ? 'bg-amber-50/70' : ''}">
+          <td class="px-3 py-2"><p class="font-bold text-stone-800">${escapeHtml(e.title)}</p><p class="text-[11px] text-stone-500">${escapeHtml(EVENT_PRESETS[e.type] ? EVENT_PRESETS[e.type].label : '')}${e.date ? ' • ' + escapeHtml(e.date) : ''}</p></td>
+          <td class="px-3 py-2 text-right font-semibold">${s.count}</td>
+          <td class="px-3 py-2 text-right font-bold text-emerald-700">${formatNumber(s.total)}</td>
+          <td class="px-3 py-2">${goalCell}</td>
+          <td class="px-3 py-2 text-center">${e.status === 'closed' ? '<span class="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700 font-semibold">ปิดแล้ว</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">เปิดรับ</span>'}</td>
+          <td class="px-3 py-2 text-right whitespace-nowrap">
+            <button type="button" data-ov-open="${escapeHtml(e.id)}" class="px-2.5 py-1 rounded-lg ${isActive ? 'bg-stone-100 text-stone-500' : 'bg-amber-700 hover:bg-amber-800 text-white'} font-semibold cursor-pointer">${isActive ? 'กำลังใช้' : 'เปิดงานนี้'}</button>
+            <button type="button" data-ov-csv="${escapeHtml(e.id)}" class="px-2 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold cursor-pointer" title="ส่งออก CSV ของงานนี้">CSV</button>
+          </td>
+        </tr>`;
+      }).join('');
+      renderOverviewSearch();
+    }
+
+    function renderOverviewSearch() {
+      const box = document.getElementById('ovSearchResults');
+      const q = document.getElementById('inputOverviewSearch').value.trim().toLowerCase();
+      if (!q) {
+        box.innerHTML = '<p class="text-xs text-stone-400 py-3 text-center">พิมพ์ชื่อเพื่อค้นหาประวัติการร่วมสนับสนุนในทุกงาน</p>';
+        return;
+      }
+      const hits = state.allDonors.filter((d) => String(d.name || '').toLowerCase().includes(q));
+      if (!hits.length) {
+        box.innerHTML = '<p class="text-xs text-stone-400 py-3 text-center">ไม่พบชื่อนี้ในทุกงาน</p>';
+        return;
+      }
+      const sumMoney = hits.reduce((acc, d) => acc + (isMoneyDonor(d) ? (Number(d.amount) || 0) : 0), 0);
+      box.innerHTML = `<p class="text-[11px] text-stone-500 py-1.5">พบ ${hits.length} รายการ • ยอดเงินรวม ${formatNumber(sumMoney)} บาท</p>` + hits.slice(0, 100).map((d) => {
+        const ev = state.events.find((e) => e.id === d.eventId);
+        const detail = d.mode === 'gift' ? `สิ่งของ: ${d.giftItem}` : (d.mode === 'rongthan' ? `โรงทาน: ${d.foodItem}` : `${formatNumber(d.amount)} บาท`);
+        return `<button type="button" data-ov-open="${escapeHtml(d.eventId)}" class="w-full text-left py-2 px-2 rounded-lg hover:bg-emerald-50 flex items-center justify-between gap-2 cursor-pointer">
+          <span class="min-w-0"><span class="block text-sm font-semibold text-stone-800 truncate">${escapeHtml(d.name)}</span><span class="block text-[11px] text-stone-500 truncate">${escapeHtml(ev ? ev.title : d.eventLabel)}</span></span>
+          <span class="text-xs font-bold text-emerald-700 shrink-0">${escapeHtml(detail)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function bindEventManager() {
+      document.getElementById('selectActiveEvent').addEventListener('change', (e) => activateEvent(e.target.value));
+      document.getElementById('btnNewEvent').addEventListener('click', () => openEventEditor('new'));
+      document.getElementById('btnEditEvent').addEventListener('click', () => openEventEditor('edit'));
+      document.getElementById('btnToggleEventStatus').addEventListener('click', toggleActiveEventStatus);
+      document.getElementById('btnSaveEventEditor').addEventListener('click', saveEventEditor);
+      document.getElementById('btnDeleteEvent').addEventListener('click', deleteActiveEvent);
+      const closeEditor = () => document.getElementById('eventEditorModal').classList.add('hidden');
+      document.getElementById('btnCloseEventEditor').addEventListener('click', closeEditor);
+      document.getElementById('btnCancelEventEditor').addEventListener('click', closeEditor);
+      document.getElementById('inputEvType').addEventListener('change', (e) => {
+        if (eventEditorMode !== 'new') return;
+        const draft = createDraftFromPreset(e.target.value);
+        document.getElementById('inputEvTitle').value = draft.title;
+        document.getElementById('inputEvDate').value = draft.date;
+        document.getElementById('inputEvObjective').value = draft.objective;
+      });
+      document.getElementById('inputEvGoal').addEventListener('input', (e) => {
+        const n = parseAmount(e.target.value);
+        e.target.value = n ? formatNumber(n) : '';
+      });
+
+      const overview = document.getElementById('eventsOverviewModal');
+      document.getElementById('btnOpenEventsOverview').addEventListener('click', () => {
+        renderEventsOverview();
+        overview.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseEventsOverview').addEventListener('click', () => overview.classList.add('hidden'));
+      document.getElementById('inputOverviewSearch').addEventListener('input', renderOverviewSearch);
+      overview.addEventListener('click', (e) => {
+        const openBtn = e.target.closest('[data-ov-open]');
+        if (openBtn) {
+          overview.classList.add('hidden');
+          activateEvent(openBtn.dataset.ovOpen);
+          return;
+        }
+        const csvBtn = e.target.closest('[data-ov-csv]');
+        if (csvBtn) {
+          const ev = state.events.find((x) => x.id === csvBtn.dataset.ovCsv);
+          exportCsv(state.allDonors.filter((d) => d.eventId === csvBtn.dataset.ovCsv), `ทะเบียน_${sanitizeFilename(ev ? ev.title : 'งาน')}.csv`);
+        }
+      });
+      document.getElementById('btnExportAllCsv').addEventListener('click', () => {
+        exportCsv(state.allDonors, 'ทะเบียนผู้สนับสนุน_ทุกงาน_โรงเรียนบ้านคลองอุดม.csv');
+      });
+      document.getElementById('btnOverviewNewEvent').addEventListener('click', () => {
+        overview.classList.add('hidden');
+        openEventEditor('new');
+      });
+
+      document.getElementById('inputRegistrySearch').addEventListener('input', (e) => {
+        state.registryQuery = e.target.value;
+        renderDonorList();
+      });
+    }
+
+
     // --- Donor Registry ---
     function saveDonorsToStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY_DONORS, JSON.stringify(state.donors));
+        localStorage.setItem(STORAGE_KEY_DONORS, JSON.stringify(state.allDonors));
+        localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(state.events));
+        if (state.activeEventId) localStorage.setItem(STORAGE_KEY_ACTIVE_EVENT, state.activeEventId);
       } catch (e) {}
     }
 
@@ -2981,11 +3579,19 @@
         const raw = localStorage.getItem(STORAGE_KEY_DONORS);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) state.donors = parsed;
+          if (Array.isArray(parsed)) state.allDonors = parsed.map(normalizeDonor);
         }
+        const rawEvents = localStorage.getItem(STORAGE_KEY_EVENTS);
+        if (rawEvents) {
+          const parsedEvents = JSON.parse(rawEvents);
+          if (Array.isArray(parsedEvents)) state.events = parsedEvents.map(normalizeEvent);
+        }
+        state.activeEventId = localStorage.getItem(STORAGE_KEY_ACTIVE_EVENT) || null;
       } catch (e) {
-        state.donors = [];
+        state.allDonors = [];
       }
+      if (migrateDonorsToEvents()) saveDonorsToStorage();
+      refreshDonorView();
     }
 
     function renderDonorList() {
@@ -3001,13 +3607,23 @@
       headerTotalAmount.textContent = `${formatNumber(total)} บาท`;
       headerTotalCount.textContent = extras.length ? `(${count} ราย • ${extras.join(' • ')})` : `(${count} ราย)`;
 
+      renderEventBar();
+      const q = (state.registryQuery || '').trim().toLowerCase();
+      const visibleDonors = q
+        ? state.donors.filter((d) => [d.name, d.note, d.giftItem, d.foodItem, d.status].some((v) => String(v || '').toLowerCase().includes(q)))
+        : state.donors;
+      if (count > 0 && visibleDonors.length === 0) {
+        donorListContainer.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">ไม่พบชื่อที่ค้นหาในงานนี้</p>`;
+        return;
+      }
+
       if (count === 0) {
         donorListContainer.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">ยังไม่มีรายการที่บันทึก กด "บันทึกเข้าทะเบียน &amp; ดาวน์โหลด PNG" เพื่อเก็บยอดผู้ร่วมบุญ</p>`;
         return;
       }
 
       donorListContainer.innerHTML = '';
-      state.donors.forEach((item, index) => {
+      visibleDonors.forEach((item) => {
         const isRongthan = item.mode === 'rongthan';
         const isGift = item.mode === 'gift';
         const row = document.createElement('div');
@@ -3071,8 +3687,10 @@
         delBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
         delBtn.addEventListener('click', () => {
           const removedId = item.id;
-          state.donors.splice(index, 1);
+          state.allDonors = state.allDonors.filter((d) => String(d.id) !== String(removedId));
+          refreshDonorView();
           saveDonorsToStorage();
+          if (typeof populateCertDonorSelect === 'function') populateCertDonorSelect();
           renderDonorList();
           if (state.canvasView === 'summary') updateAll();
           syncToSheet({ action: 'delete', id: removedId });
@@ -3161,7 +3779,8 @@
       const ext = format === 'jpg' ? 'jpg' : 'png';
       const quality = format === 'jpg' ? 0.92 : 1.0;
       const preset = EVENT_PRESETS[state.eventType] || EVENT_PRESETS['phapa'];
-      const eventPrefix = sanitizeFilename(preset.label);
+      const activeEvForName = getActiveEvent();
+      const eventPrefix = sanitizeFilename(activeEvForName ? activeEvForName.title : preset.label);
       let filename = '';
       if (state.canvasView === 'summary') {
         filename = `สรุปยอด_${eventPrefix}_โรงเรียนบ้านคลองอุดม.${ext}`;
@@ -3192,6 +3811,11 @@
         return false;
       }
       const preset = EVENT_PRESETS[state.eventType] || EVENT_PRESETS['phapa'];
+      const activeEv = getActiveEvent();
+      if (activeEv && activeEv.status === 'closed') {
+        showToast('งานนี้ปิดรับรายชื่อแล้ว กด "เปิดรับรายชื่อ" ก่อน หรือเลือกงานอื่น');
+        return false;
+      }
       if (state.mode === 'gift') {
         const giftItem = (state.giftItem || '').trim();
         if (!giftItem) {
@@ -3251,23 +3875,35 @@
           createdAt: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
         });
       }
+      const newDonor = state.donors[0];
+      if (activeEv) {
+        delete activeEv.autoCreated;
+        newDonor.eventId = activeEv.id;
+        newDonor.eventLabel = activeEv.title;
+      }
+      state.allDonors.unshift(newDonor);
       saveDonorsToStorage();
       renderDonorList();
-      if (state.donors.length > 0) {
-        syncToSheet({ action: 'add', donor: state.donors[0] });
-      }
+      if (typeof populateCertDonorSelect === 'function') populateCertDonorSelect();
+      syncToSheet({ action: 'add', donor: newDonor, event: activeEv });
       return true;
     }
 
-    function exportCsv() {
-      if (state.donors.length === 0) {
+    function exportCsv(list, filename) {
+      if (!Array.isArray(list)) {
+        list = state.donors;
+        const ev = getActiveEvent();
+        filename = `ทะเบียน_${sanitizeFilename(ev ? ev.title : 'งาน')}_โรงเรียนบ้านคลองอุดม.csv`;
+      }
+      if (list.length === 0) {
         showToast('ยังไม่มีข้อมูลสำหรับส่งออก CSV');
         return;
       }
+      const evTitleOf = (d) => { const ev = state.events.find((e) => e.id === d.eventId); return ev ? ev.title : (d.eventLabel || ''); };
       const header = ['ลำดับ', 'งาน', 'รูปแบบ', 'คำขึ้นต้น', 'ชื่อผู้สนับสนุน/บริษัท', 'จำนวนเงิน (บาท)', 'คำอ่าน', 'รายการสิ่งของ/โรงทาน', 'จำนวน/รายละเอียด', 'หมายเหตุ', 'เวลาที่บันทึก'];
-      const rows = state.donors.map((d, i) => [
+      const rows = list.map((d, i) => [
         i + 1,
-        `"${(d.eventLabel || 'งานผ้าป่า').replace(/"/g, '""')}"`,
+        `"${evTitleOf(d).replace(/"/g, '""')}"`,
         d.mode === 'gift' ? '"มอบสิ่งของ"' : (d.mode === 'rongthan' ? '"โรงทาน"' : '"สมทบทุน"'),
         `"${(d.status || '').replace(/"/g, '""')}"`,
         `"${(d.name || '').replace(/"/g, '""')}"`,
@@ -3283,7 +3919,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'ทะเบียนผู้สนับสนุน_โรงเรียนบ้านคลองอุดม.csv';
+      link.download = filename || 'ทะเบียนผู้สนับสนุน_โรงเรียนบ้านคลองอุดม.csv';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -3907,7 +4543,9 @@
 
     // --- Certificate & Merit Card Renderer (A4 Landscape 1754x1240) ---
     function populateCertDonorSelect() {
-      selectCertDonor.innerHTML = '<option value="">-- เลือกรายชื่อจากทะเบียนที่บันทึกไว้ --</option>';
+      selectCertDonor.innerHTML = '<option value="">-- เลือกรายชื่อจากทะเบียนของงานนี้ --</option>';
+      const certCountEl = document.getElementById('certEventDonorCount');
+      if (certCountEl) certCountEl.textContent = String(state.donors.length);
       state.donors.forEach((d, idx) => {
         const opt = document.createElement('option');
         opt.value = String(idx);
@@ -4311,10 +4949,7 @@
         });
       });
 
-      selectCertDonor.addEventListener('change', (e) => {
-        const idx = parseInt(e.target.value, 10);
-        if (isNaN(idx) || !state.donors[idx]) return;
-        const d = state.donors[idx];
+      const applyDonorToCert = (d) => {
         state.cert.recipient = d.name;
         if (d.mode === 'gift') {
           state.cert.desc = `ได้มอบ${d.giftItem}${d.giftQty ? ' ' + d.giftQty : ''} เพื่อสนับสนุน${d.eventLabel || 'กิจกรรม'} โรงเรียนบ้านคลองอุดม`;
@@ -4326,7 +4961,57 @@
         document.getElementById('inputCertRecipient').value = state.cert.recipient;
         document.getElementById('inputCertDesc').value = state.cert.desc;
         renderCertCanvas();
+      };
+
+      selectCertDonor.addEventListener('change', (e) => {
+        const idx = parseInt(e.target.value, 10);
+        if (isNaN(idx) || !state.donors[idx]) return;
+        const d = state.donors[idx];
+        applyDonorToCert(d);
         showToast(`ดึงข้อมูล "${d.name}" ลงใบอนุโมทนาบัตรแล้ว`);
+      });
+
+      // Whole-event certificates: download every card, or print all as one PDF
+      const buildEventCertImages = (fmt) => {
+        const saved = { recipient: state.cert.recipient, desc: state.cert.desc, number: state.cert.number };
+        const thaiYear = new Date().getFullYear() + 543;
+        const list = state.donors.slice().reverse(); // oldest first = running number order
+        const images = list.map((d, i) => {
+          applyDonorToCert(d);
+          state.cert.number = `เลขที่ ${i + 1}/${thaiYear}`;
+          renderCertCanvas();
+          return { name: d.name, num: i + 1, url: certCanvas.toDataURL(fmt === 'jpg' ? 'image/jpeg' : 'image/png', fmt === 'jpg' ? 0.92 : 1.0) };
+        });
+        Object.assign(state.cert, saved);
+        document.getElementById('inputCertRecipient').value = state.cert.recipient;
+        document.getElementById('inputCertDesc').value = state.cert.desc;
+        document.getElementById('inputCertNumber').value = state.cert.number;
+        renderCertCanvas();
+        return images;
+      };
+      document.getElementById('btnCertAllDownload').addEventListener('click', async () => {
+        if (!state.donors.length) { showToast('งานนี้ยังไม่มีรายชื่อในทะเบียน'); return; }
+        const prefix = state.cert.type === 'merit' ? 'อนุโมทนาบัตร' : 'เกียรติบัตร';
+        const images = buildEventCertImages('png');
+        showToast(`กำลังดาวน์โหลด${prefix} ${images.length} ใบ (เบราว์เซอร์อาจถามอนุญาตดาวน์โหลดหลายไฟล์)`);
+        for (const img of images) {
+          const link = document.createElement('a');
+          link.download = `${prefix}_${String(img.num).padStart(3, '0')}_${sanitizeFilename(img.name)}.png`;
+          link.href = img.url;
+          document.body.appendChild(link); link.click(); document.body.removeChild(link);
+          await new Promise((r) => setTimeout(r, 450));
+        }
+        showToast(`ดาวน์โหลด${prefix}ครบ ${images.length} ใบแล้ว`);
+      });
+      document.getElementById('btnCertAllPrint').addEventListener('click', () => {
+        if (!state.donors.length) { showToast('งานนี้ยังไม่มีรายชื่อในทะเบียน'); return; }
+        const images = buildEventCertImages('jpg');
+        const printStage = document.getElementById('printStage');
+        printStage.classList.add('multi');
+        printStage.innerHTML = images.map((img) => `<img src="${img.url}" alt="${escapeHtml(img.name)}" />`).join('');
+        const cleanup = () => { printStage.classList.remove('multi'); window.removeEventListener('afterprint', cleanup); };
+        window.addEventListener('afterprint', cleanup);
+        setTimeout(() => window.print(), 300);
       });
 
       const bindCertField = (id, key) => {
@@ -4388,6 +5073,7 @@
       document.getElementById('btnCertJpg').addEventListener('click', () => downloadCert('jpg'));
       document.getElementById('btnCertPrint').addEventListener('click', () => {
         const printStage = document.getElementById('printStage');
+        printStage.classList.remove('multi');
         printStage.innerHTML = `<img src="${certCanvas.toDataURL('image/png', 1.0)}" alt="เอกสาร A4 แนวนอน" />`;
         window.print();
       });
@@ -4427,11 +5113,11 @@
           showToast('กรุณาวางและบันทึก Web App URL ก่อนครับ');
           return;
         }
-        if (state.donors.length === 0) {
+        if (state.allDonors.length === 0 && state.events.length === 0) {
           showToast('ยังไม่มีข้อมูลในเครื่องสำหรับอัปโหลด');
           return;
         }
-        await syncToSheet({ action: 'replaceAll', donors: state.donors }, true);
+        await syncToSheet({ action: 'replaceAll', donors: state.allDonors, events: state.events }, true);
       });
 
       // --- Backup & Restore JSON Modal ---
@@ -4447,7 +5133,9 @@
         const payload = {
           app: 'klongudom-pr-studio',
           exportedAt: new Date().toISOString(),
-          donors: state.donors,
+          donors: state.allDonors,
+          events: state.events,
+          activeEventId: state.activeEventId,
           logo: savedLogo,
           qr: savedQr,
           schoolName: state.schoolName,
@@ -4474,10 +5162,12 @@
           try {
             const data = JSON.parse(reader.result);
             if (Array.isArray(data.donors)) {
-              state.donors = data.donors;
+              state.allDonors = data.donors.map(normalizeDonor);
+              if (Array.isArray(data.events)) state.events = data.events.map(normalizeEvent);
+              if (data.activeEventId) state.activeEventId = data.activeEventId;
+              migrateDonorsToEvents();
               saveDonorsToStorage();
-              renderDonorList();
-              populateCertDonorSelect();
+              activateEvent(state.activeEventId, true);
             }
             if (data.logo) setLogoFromDataUrl(data.logo);
             if (data.qr) setQrFromDataUrl(data.qr);
@@ -4486,7 +5176,7 @@
             if (data.director) { state.news.director = data.director; document.getElementById('inputNewsDirector').value = data.director; }
             backupModal.classList.add('hidden');
             updateAll();
-            showToast(`นำเข้าข้อมูลสำเร็จ (${state.donors.length} รายการ)`);
+            showToast(`นำเข้าข้อมูลสำเร็จ (${state.allDonors.length} รายการ • ${state.events.length} งาน)`);
           } catch (err) {
             showToast('ไฟล์สำรองไม่ถูกต้อง กรุณาเลือกไฟล์ .json ที่ส่งออกจากโปรแกรมนี้');
           }
@@ -4496,7 +5186,7 @@
 
       // Event Type Switcher (5 Annual School Events)
       document.querySelectorAll('.event-tab').forEach((btn) => {
-        btn.addEventListener('click', () => setEventType(btn.dataset.event));
+        btn.addEventListener('click', () => openEventByType(btn.dataset.event));
       });
 
       // Canvas View Switcher (Single vs Summary)
@@ -4781,12 +5471,12 @@
       });
 
       // Event Settings Inputs
-      inputEventTitle.addEventListener('input', (e) => { state.eventTitle = e.target.value; updateAll(); });
+      inputEventTitle.addEventListener('input', (e) => { state.eventTitle = e.target.value; updateActiveEventField('title', e.target.value); updateAll(); });
       inputSchoolName.addEventListener('input', (e) => { state.schoolName = e.target.value; updateAll(); });
       inputSchoolAddress.addEventListener('input', (e) => { state.schoolAddress = e.target.value; updateAll(); });
-      inputEventDate.addEventListener('input', (e) => { state.eventDate = e.target.value; updateAll(); });
+      inputEventDate.addEventListener('input', (e) => { state.eventDate = e.target.value; updateActiveEventField('date', e.target.value); updateAll(); });
       chkShowDate.addEventListener('change', (e) => { state.showDate = e.target.checked; updateAll(); });
-      inputObjective.addEventListener('input', (e) => { state.objective = e.target.value; updateAll(); });
+      inputObjective.addEventListener('input', (e) => { state.objective = e.target.value; updateActiveEventField('objective', e.target.value); updateAll(); });
       chkShowObjective.addEventListener('change', (e) => { state.showObjective = e.target.checked; updateAll(); });
       inputBlessing.addEventListener('input', (e) => { state.blessing = e.target.value; updateAll(); });
       chkShowBlessing.addEventListener('change', (e) => { state.showBlessing = e.target.checked; updateAll(); });
@@ -4823,11 +5513,17 @@
           return;
         }
         const preset = EVENT_PRESETS[state.eventType] || EVENT_PRESETS['phapa'];
+        const batchEv = getActiveEvent();
+        if (batchEv && batchEv.status === 'closed') {
+          showToast('งานนี้ปิดรับรายชื่อแล้ว กด "เปิดรับรายชื่อ" ก่อนนำเข้า');
+          return;
+        }
         const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
         items.reverse().forEach((item, idx) => {
           state.donors.unshift({
             id: Date.now() + idx,
-            eventLabel: preset.label,
+            eventId: batchEv ? batchEv.id : '',
+            eventLabel: batchEv ? batchEv.title : preset.label,
             mode: item.mode,
             status: item.mode === 'rongthan' ? 'ร่วมเป็นเจ้าภาพโรงทาน' : preset.defaultStatus,
             name: item.name,
@@ -4840,11 +5536,14 @@
             createdAt: nowStr
           });
         });
+        const added = state.donors.slice(0, items.length);
+        state.allDonors = added.concat(state.allDonors);
         saveDonorsToStorage();
         renderDonorList();
+        populateCertDonorSelect();
         batchModal.classList.add('hidden');
         if (state.canvasView === 'summary') updateAll();
-        syncToSheet({ action: 'batchAdd', donors: state.donors.slice(0, items.length) });
+        syncToSheet({ action: 'batchAdd', donors: added, event: batchEv });
         showToast(`นำเข้าทะเบียนทั้งหมด ${items.length} รายการเรียบร้อยแล้ว`);
       });
       document.getElementById('btnBatchPrev').addEventListener('click', () => {
@@ -4889,7 +5588,7 @@
       });
 
       document.getElementById('btnCopyCaption').addEventListener('click', copyCaption);
-      document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+      document.getElementById('btnExportCsv').addEventListener('click', () => exportCsv());
 
       document.getElementById('btnNextDonor').addEventListener('click', () => {
         if (state.canvasView === 'summary') setCanvasView('single');
@@ -4920,18 +5619,25 @@
           showToast('ยังไม่มีรายการในทะเบียน');
           return;
         }
+        const evForClear = getActiveEvent();
+        document.getElementById('confirmClearEventName').textContent = evForClear ? evForClear.title : '-';
         confirmModal.classList.remove('hidden');
       });
       document.getElementById('btnCancelClear').addEventListener('click', () => confirmModal.classList.add('hidden'));
       document.getElementById('btnConfirmClear').addEventListener('click', () => {
-        state.donors = [];
+        const clearId = state.activeEventId;
+        state.allDonors = state.allDonors.filter((d) => d.eventId !== clearId);
+        refreshDonorView();
         saveDonorsToStorage();
         renderDonorList();
+        populateCertDonorSelect();
         if (state.canvasView === 'summary') updateAll();
         confirmModal.classList.add('hidden');
-        syncToSheet({ action: 'clear' });
-        showToast('ล้างทะเบียนผู้ร่วมทำบุญเรียบร้อยแล้ว');
+        syncToSheet({ action: 'clearEvent', eventId: clearId });
+        showToast('ล้างรายชื่อของงานนี้เรียบร้อยแล้ว');
       });
+
+      bindEventManager();
     }
 
     // --- Init ---
@@ -4940,7 +5646,7 @@
       bindEvents();
       renderStatusChips();
       loadDonorsFromStorage();
-      renderDonorList();
+      activateEvent(state.activeEventId, true);
       if (getSheetsApiUrl()) {
         fetchDonorsFromSheet(false);
       } else {
@@ -4967,6 +5673,7 @@
       if (kidsImg) state.loadedThemeImgs['kids-festive'] = kidsImg;
       if (riceImg) state.loadedThemeImgs['rice-ai'] = riceImg;
 
+      state.assetsReady = true;
       updateAll();
 
       if (document.fonts && document.fonts.ready) {
